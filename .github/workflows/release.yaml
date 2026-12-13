@@ -38,7 +38,7 @@ jobs:
 
   chart:
     needs: version
-    uses: nubis-weather/.github/.github/workflows/chart.yaml@cdb38a26ffe73d2e47e18ee77e90efc52be98d34 # v1.0.0
+    uses: nubis-weather/.github/.github/workflows/package-push-chart.yaml@77cace4693b0c3da9ad165e7817816ac19c26bce # v2.0.0
     permissions:
       contents: read
       packages: write
