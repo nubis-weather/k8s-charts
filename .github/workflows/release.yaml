@@ -1,0 +1,65 @@
+name: Release chart
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Check tag against chart version
+        id: tag
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a tag like v1.2.3, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          version=${GITHUB_REF_NAME#v}
+          chart_version=$(yq -er '.version' charts/microservice/Chart.yaml)
+          if [[ "$version" != "$chart_version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match Chart.yaml version $chart_version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  chart:
+    needs: version
+    uses: nubis-weather/.github/.github/workflows/chart.yaml@cdb38a26ffe73d2e47e18ee77e90efc52be98d34 # v1.0.0
+    permissions:
+      contents: read
+      packages: write
+    with:
+      path: charts/microservice
+      version: ${{ needs.version.outputs.version }}
+
+  sign:
+    needs: chart
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - env:
+          CHART: ghcr.io/${{ github.repository_owner }}/charts/microservice
+          DIGEST: ${{ needs.chart.outputs.digest }}
+        run: cosign sign --yes "$CHART@$DIGEST"
