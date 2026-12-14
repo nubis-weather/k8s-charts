@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   chart:
-    uses: nubis-weather/.github/.github/workflows/validate.yaml@77cace4693b0c3da9ad165e7817816ac19c26bce # v2.0.0
+    uses: nubis-weather/.github/.github/workflows/validate.yaml@8c215b72ae04e0752b4101dcc1b2c79fa06e616d # v3.2.0
     permissions:
       contents: read
     with:
@@ -18,7 +18,7 @@ jobs:
       values: charts/microservice/ci/test-values.yaml
 
   actions:
-    uses: nubis-weather/.github/.github/workflows/validate.yaml@77cace4693b0c3da9ad165e7817816ac19c26bce # v2.0.0
+    uses: nubis-weather/.github/.github/workflows/validate.yaml@8c215b72ae04e0752b4101dcc1b2c79fa06e616d # v3.2.0
     permissions:
       contents: read
     with:
