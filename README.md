@@ -18,6 +18,11 @@ PR merges, tag the corresponding commit on `main` with `vX.Y.Z` and push the
 tag. The release workflow checks that the tag matches the chart version,
 publishes the chart to GHCR, and signs its manifest digest with cosign.
 
+The Nubis Weather clusters run the chart in steps: dev builds it from `main`
+within a minute of a merge, as version `1.0.0+<commit>`; staging runs the
+latest `1.x` release; production runs the version pinned for it in
+[k8s-apps](https://github.com/nubis-weather/k8s-apps).
+
 ## Verify a release
 
 Set `version` to the chart version you want to verify:
