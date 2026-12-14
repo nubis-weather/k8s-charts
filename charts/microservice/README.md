@@ -11,8 +11,8 @@ reaches it at `http://station:9898`, for example with
 
 ## Image contract
 
-The service image holds a single binary, `/usr/local/bin/app`, set as its
-`ENTRYPOINT`, and no shell or other tools:
+The service image runs a single binary, `/usr/local/bin/app`, set as its
+`ENTRYPOINT`; the chart relies on nothing else in it:
 
 - The Deployment sets no `command`: it passes the service flags as `args`, so the
   image entrypoint runs.
@@ -29,7 +29,7 @@ The service image holds a single binary, `/usr/local/bin/app`, set as its
 | `image.repository` | Required service image repository, without a tag or digest. |
 | `image.tag` | Required image tag. Quote numeric tags to preserve their spelling. |
 | `image.digest` | Optional `sha256:` followed by 64 lowercase hexadecimal digits. |
-| `tests.image` | Image of the Helm test pods and hook jobs (default podinfo `7.0.0`, pinned by digest). |
+| `tests.image` | Image of the Helm test pods and hook jobs (default: the podinfo image pinned by digest in `values.yaml`). |
 | `fullnameOverride` | Name of the resources instead of the release name. |
 | `nameOverride` | Override the `app.kubernetes.io/name` label used in workload selectors. |
 | `replicaCount` | Number of replicas when autoscaling is disabled (default `1`). |
