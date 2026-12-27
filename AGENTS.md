@@ -17,7 +17,8 @@ Bump `version` in `charts/microservice/Chart.yaml` in a pull request. After the
 PR merges, an org admin tags the merge commit with `vX.Y.Z` and pushes the
 tag. The release workflow checks that the commit is on `main` and the tag
 matches the chart version,
-publishes the chart to GHCR, and signs its manifest digest with cosign.
+publishes the chart to GHCR, and signs its manifest digest with cosign. If the
+run fails, re-run its failed jobs.
 
 The Nubis Weather clusters run the chart in steps: dev builds it from `main`
 within a minute of a merge, as version `<Chart.yaml version>+<commit>`;
