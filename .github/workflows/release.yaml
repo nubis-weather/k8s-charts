@@ -6,9 +6,15 @@ on:
 
 permissions: {}
 
+# One run per tag.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   version:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
@@ -38,7 +44,7 @@ jobs:
 
   chart:
     needs: version
-    uses: nubis-weather/.github/.github/workflows/package-push-chart.yaml@0b00a61806a39df3c088bd41b042e0747a180f0b # v6.2.0
+    uses: nubis-weather/.github/.github/workflows/package-push-chart.yaml@9afb3eff82642d9497955036feda2ecec08f9110 # v6.3.0
     permissions:
       contents: read
       packages: write
@@ -49,6 +55,7 @@ jobs:
   sign:
     needs: chart
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       id-token: write
       packages: write
